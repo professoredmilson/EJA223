@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        .option-btn:hover {
+            transform: translateX(5px);
+            border-color: #667eea;
+        }
+        .option-btn.selected {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .option-btn.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        .option-btn.incorrect {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        .progress-bar {
+            background-color: #667eea;
+        }
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.1rem;
+        }
+        .btn-submit:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container quiz-container">
+        <div class="question-card">
+            <h1 class="text-center mb-4">🌍 Quiz de Sustentabilidade</h1>
+            <p class="text-center text-muted mb-4">Teste seus conhecimentos sobre meio ambiente e sustentabilidade</p>
+            
+            <div class="progress mb-4" style="height: 25px;">
+                <div class="progress-bar" role="progressbar" id="progressBar" style="width: 0%">
+                    <span id="progressText">0/13</span>
+                </div>
+            </div>
+
+            <div id="quizContent"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const questions = [
+            {
+                question: "Os seres humanos fazem parte da natureza. O que isso significa?",
+                options: [
+                    "Que dependemos da natureza apenas para lazer.",
+                    "Que somos separados dos outros seres vivos.",
+                    "Que fazemos parte do equilíbrio natural e precisamos cuidar dele.",
+                    "Que podemos usar os recursos naturais sem limites."
+                ],
+                correct: 2
+            },
+            {
+                question: "As sociedades indígenas brasileiras costumam demonstrar:",
+                options: [
+                    "Desrespeito à natureza.",
+                    "Uso excessivo dos recursos naturais.",
+                    "Uma relação equilibrada com o ambiente em que vivem.",
+                    "Falta de conhecimento sobre o meio ambiente."
+                ],
+                correct: 2
+            },
+            {
+                question: "O desmatamento e a poluição são exemplos de:",
+                options: [
+                    "Cuidados ambientais.",
+                    "Práticas sustentáveis.",
+                    "Atividades sem impacto ambiental.",
+                    "Ações humanas que degradam o ambiente."
+                ],
+                correct: 3
+            },
+            {
+                question: "O desenvolvimento tecnológico modificou o trabalho humano porque:",
+                options: [
+                    "Tornou todos os empregos mais simples.",
+                    "Criou novas formas de trabalho e substituiu algumas funções humanas.",
+                    "Eliminou completamente o desemprego.",
+                    "Paralisou o avanço das máquinas."
+                ],
+                correct: 1
+            },
+            {
+                question: "As tecnologias também influenciam a cultura porque:",
+                options: [
+                    "Fazem as pessoas esquecerem suas tradições.",
+                    "Permitem novas formas de expressão e comunicação.",
+                    "Impedem a troca de ideias entre culturas.",
+                    "Tornam a sociedade mais isolada."
+                ],
+                correct: 1
+            },
+            {
+                question: "Uma fonte de energia renovável é aquela que:",
+                options: [
+                    "Acaba com o tempo.",
+                    "É produzida apenas em usinas nucleares.",
+                    "Pode ser reposta naturalmente pela natureza.",
+                    "Depende do petróleo e do carvão."
+                ],
+                correct: 2
+            },
+            {
+                question: "Qual é o principal tipo de energia usada nas usinas hidrelétricas?",
+                options: [
+                    "Energia solar.",
+                    "Energia térmica.",
+                    "Energia eólica.",
+                    "Energia gerada pelo movimento da água."
+                ],
+                correct: 3
+            },
+            {
+                question: "A queima de combustíveis fósseis (como petróleo e carvão) provoca:",
+                options: [
+                    "Redução do aquecimento global.",
+                    "Melhoria na qualidade do ar.",
+                    "Aumento da poluição e do efeito estufa.",
+                    "Diminuição da emissão de gases tóxicos."
+                ],
+                correct: 2
+            },
+            {
+                question: "Uma usina nuclear utiliza principalmente:",
+                options: [
+                    "O movimento da água.",
+                    "A energia do vento.",
+                    "A energia liberada por reações atômicas.",
+                    "A energia dos vegetais."
+                ],
+                correct: 2
+            },
+            {
+                question: "O consumo sustentável busca:",
+                options: [
+                    "Gastar mais recursos naturais.",
+                    "Produzir mais lixo.",
+                    "Atender às necessidades atuais sem prejudicar as gerações futuras.",
+                    "Ignorar o impacto ambiental."
+                ],
+                correct: 2
+            },
+            {
+                question: "O consumo não sustentável causa:",
+                options: [
+                    "Preservação ambiental.",
+                    "Uso equilibrado dos recursos naturais.",
+                    "Escassez de recursos e aumento da poluição.",
+                    "Melhoria na qualidade de vida."
+                ],
+                correct: 2
+            },
+            {
+                question: "Sustentabilidade significa:",
+                options: [
+                    "Cuidar apenas do próprio bem-estar.",
+                    "Manter o equilíbrio entre o que usamos e o que a natureza pode repor.",
+                    "Produzir sem se preocupar com o ambiente.",
+                    "Impedir o progresso tecnológico."
+                ],
+                correct: 1
+            },
+            {
+                question: "A degradação ambiental está ligada:",
+                options: [
+                    "Apenas às condições do clima.",
+                    "Aos fatores políticos, econômicos e sociais da sociedade.",
+                    "Somente às catástrofes naturais.",
+                    "À falta de tecnologia moderna."
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+
+        function loadQuestion() {
+            const content = document.getElementById('quizContent');
+            const q = questions[currentQuestion];
+            
+            let html = `
+                <div class="question-number">Questão ${currentQuestion + 1} de ${questions.length}</div>
+                <h4 class="mb-4">${q.question}</h4>
+            `;
+
+            q.options.forEach((option, index) => {
+                html += `
+                    <button class="btn option-btn" onclick="selectOption(${index})">
+                        ${String.fromCharCode(97 + index)}) ${option}
+                    </button>
+                `;
+            });
+
+            html += `
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-secondary" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+                        ← Anterior
+                    </button>
+                    <button class="btn btn-submit" onclick="nextQuestion()" id="nextBtn" disabled>
+                        ${currentQuestion === questions.length - 1 ? 'Finalizar' : 'Próxima →'}
+                    </button>
+                </div>
+            `;
+
+            content.innerHTML = html;
+            updateProgress();
+
+            if (userAnswers[currentQuestion] !== undefined) {
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons[userAnswers[currentQuestion]].classList.add('selected');
+                document.getElementById('nextBtn').disabled = false;
+            }
+        }
+
+        function selectOption(index) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            buttons[index].classList.add('selected');
+            
+            userAnswers[currentQuestion] = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === undefined) return;
+
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${currentQuestion + 1}/${questions.length}`;
+        }
+
+        function showResults() {
+            score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    score++;
+                }
+            });
+
+            const percentage = (score / questions.length * 100).toFixed(0);
+            let message = '';
+            let emoji = '';
+
+            if (percentage >= 90) {
+                message = 'Excelente! Você domina o assunto!';
+                emoji = '🏆';
+            } else if (percentage >= 70) {
+                message = 'Muito bom! Continue estudando!';
+                emoji = '🌟';
+            } else if (percentage >= 50) {
+                message = 'Bom trabalho! Há espaço para melhorar.';
+                emoji = '👍';
+            } else {
+                message = 'Continue estudando! Você vai melhorar!';
+                emoji = '📚';
+            }
+
+            const content = document.getElementById('quizContent');
+            content.innerHTML = `
+                <div class="result-card">
+                    <h2>${emoji} Resultado Final ${emoji}</h2>
+                    <div class="score-circle">${score}/${questions.length}</div>
+                    <h4>${percentage}%</h4>
+                    <p class="lead">${message}</p>
+                    <button class="btn btn-submit mt-3" onclick="reviewAnswers()">Ver Respostas</button>
+                    <button class="btn btn-outline-secondary mt-3 ms-2" onclick="restartQuiz()">Refazer Quiz</button>
+                </div>
+            `;
+        }
+
+        function reviewAnswers() {
+            const content = document.getElementById('quizContent');
+            let html = '<h3 class="mb-4">📋 Revisão das Respostas</h3>';
+
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.correct;
+
+                html += `
+                    <div class="mb-4 p-3" style="border-left: 4px solid ${isCorrect ? '#28a745' : '#dc3545'}; background: #f8f9fa;">
+                        <strong>Questão ${index + 1}:</strong> ${q.question}<br>
+                        <span class="${isCorrect ? 'text-success' : 'text-danger'}">
+                            Sua resposta: ${String.fromCharCode(97 + userAnswer)}) ${q.options[userAnswer]}
+                            ${isCorrect ? '✓' : '✗'}
+                        </span><br>
+                        ${!isCorrect ? `<span class="text-success">Resposta correta: ${String.fromCharCode(97 + q.correct)}) ${q.options[q.correct]}</span>` : ''}
+                    </div>
+                `;
+            });
+
+            html += '<button class="btn btn-submit" onclick="restartQuiz()">Refazer Quiz</button>';
+            content.innerHTML = html;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
